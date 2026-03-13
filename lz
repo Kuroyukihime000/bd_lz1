@@ -1,0 +1,109 @@
+CREATE DATABASE LABA_1_rfcy53;
+USE LABA_1_rfcy53;
+
+-- 1–2(преподователь разрешил сделать сразу со связями)
+
+CREATE TABLE GROUPS(
+    GroupId INT IDENTITY(1,1) PRIMARY KEY,
+    GroupName NVARCHAR(32),
+    Course INT
+);
+
+CREATE TABLE STUDENTS(
+    StudentId INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName NVARCHAR(32),
+    LastName NVARCHAR(32),
+    MidleName NVARCHAR(32),
+    BirthDate DATE,
+    GroupId INT,
+    CONSTRAINT FK_1 FOREIGN KEY (GroupId) REFERENCES GROUPS(GroupId)
+);
+
+CREATE TABLE SUBJECTS(
+    SubjectId INT IDENTITY(1,1) PRIMARY KEY,
+    SubjectName NVARCHAR(64),
+    Hours INT,
+    ControlType NVARCHAR(10) NOT NULL DEFAULT 'Экзамен'
+);
+
+CREATE TABLE PLANS(
+    GroupId INT,
+    SubjectId INT,
+    CONSTRAINT FK_2 FOREIGN KEY (SubjectId) REFERENCES SUBJECTS(SubjectId),
+    CONSTRAINT FK_3 FOREIGN KEY (GroupId) REFERENCES GROUPS(GroupId)
+);
+
+-- 3
+
+INSERT INTO GROUPS (GroupName, Course) VALUES
+('ПО135', 1),
+('ПО235', 2),
+('ПО335', 3);
+
+INSERT INTO SUBJECTS (SubjectName, Hours) VALUES
+('Физика', 200),
+('Математика', 120),
+('Основы алгоритмизации', 70),
+('Проектирование БД', 130),
+('Средства визуального программирования', 90),
+('Объектно-ориентированное программирование', 70);
+
+INSERT INTO STUDENTS (FirstName, LastName, MidleName, BirthDate, GroupId) VALUES
+('Павел', 'Федоренко', 'Романович', '1997-12-25', 1),
+('Олег', 'Зингел', NULL, '1985-12-25', 1),
+('Наталья', 'Савицкая', NULL, '1987-09-22', 1),
+('Марина', 'Ковальчук', 'Евгеньевна', '1992-06-17', 2),
+('Татьяна', 'Ковриго', 'Романовна', '1992-05-13', 2),
+('Николай', 'Шарапо', NULL, '1992-08-14', 3);
+
+INSERT INTO PLANS (GroupId, SubjectId) VALUES
+(1, 1),
+(1, 2),
+(2, 3),
+(2, 4),
+(3, 5),
+(3, 6);
+
+SELECT * FROM PLANS;
+SELECT * FROM GROUPS;
+SELECT * FROM SUBJECTS;
+SELECT * FROM STUDENTS;
+
+-- 4
+
+INSERT INTO GROUPS (GroupName, Course)
+VALUES ('ПО134', 1);
+
+UPDATE STUDENTS
+SET GroupId = (SELECT GroupId FROM GROUPS WHERE GroupName = 'ПО134')
+WHERE GroupId = (SELECT GroupId FROM GROUPS WHERE GroupName = 'ПО135');
+
+UPDATE PLANS
+SET GroupId = (SELECT GroupId FROM GROUPS WHERE GroupName = 'ПО134')
+WHERE GroupId = (SELECT GroupId FROM GROUPS WHERE GroupName = 'ПО135');
+
+-- 5
+
+DELETE FROM GROUPS
+WHERE GroupName = 'ПО135';
+
+-- 6
+
+UPDATE SUBJECTS
+SET Hours = 120
+WHERE SubjectName = 'Средства визуального программирования';
+
+UPDATE SUBJECTS
+SET Hours = 100
+WHERE SubjectName = 'Объектно-ориентированное программирование';
+
+-- 7
+
+UPDATE SUBJECTS
+SET ControlType = 'Зачет'
+WHERE SubjectName = 'Основы алгоритмизации';
+
+-- 8
+
+ALTER TABLE STUDENTS
+DROP COLUMN MidleName;
